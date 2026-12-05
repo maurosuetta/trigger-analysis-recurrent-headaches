@@ -1,0 +1,180 @@
+\documentclass[conference,10pt]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}{../figures/}}
+
+\begin{document}
+
+\title{Trigger Analysis of My Recurring Headaches\\
+\large Mining my own headaches to find the trigger}
+
+\author{\IEEEauthorblockN{Mauro Paniagua Suetta}
+\IEEEauthorblockA{Mining Massive Datasets -- Pet project, December 2026}}
+
+\maketitle
+
+\section{Goals}
+
+I get headaches two or three times a week, and for years I have blamed
+different things depending on the day: too little sleep, too much coffee, not
+drinking water, the screen, or even the weather. I never knew which one was
+real, so every ``cure'' I tried was a guess. This project is my attempt to
+replace those guesses with data about myself.
+
+My question was: \emph{which daily factors raise my risk of getting a
+headache?} The goal was a ranked list of my personal triggers, separating the
+ones I can change (sleep, meals, caffeine, water, screen time) from the ones I
+cannot (weather, weekends), so that I can act on the top modifiable one during
+my December exams, which is exactly when the headaches get worse.
+
+\section{Methods}
+
+\textbf{Data capture.} The data are the answers to a one-minute daily Google
+Form: bedtime and wake time, sleep quality (1--10), whether I had a headache
+(intensity 1--5, when it started, where it hurt, painkiller), glasses of water,
+cups of caffeine, skipped meals, stress (1--5), screen time and whether I slept
+at home. I added my daily steps from my phone's health app, and the daily mean
+temperature and sea-level pressure for my town from the Open-Meteo historical
+archive. In total: 48 days (19 October to 5 December), 11 of them with a
+headache (23\%). On most days I typed my answers by hand directly into the form's response
+sheet instead of submitting the form, so only 14 rows carry a form timestamp.
+
+\textbf{Cleaning.} I wrote explicit validity rules and fixed or flagged every
+violation: two dates with a year typo (2005, 2002) were set to 2026 (range
+rule); 13 bedtimes typed on a 12-hour clock (``10:50'' meaning 22:50) were
+converted, using the rule that a bedtime must fall between 21:00 and 03:00;
+one wake time written as ``8'' was read as 8:00; and one day with missing
+water, caffeine and screen time was imputed with my median, assuming I simply
+forgot (missing completely at random). A cross-field rule checked that an
+intensity exists if and only if there was a headache. From bedtime and wake
+time I derived the hours slept.
+
+\textbf{Features.} Each day became a transaction of yes/no items, using cut-offs
+fixed from common sense before looking at the headaches: stress $\geq 4$, slept
+$<6.5$\,h, sleep quality $\leq 5$, caffeine $\geq 2$ cups, water $\leq 2$
+glasses, skipped meal, screen $\geq 5$\,h, $<4000$ steps, slept away, pressure
+$<1010$\,hPa, a pressure drop of $\geq 5$\,hPa since the day before, and weekend.
+Because a trigger can act with a delay, I added the previous-day version of
+six of them. The headache is the item $H$.
+
+\textbf{Rules and significance.} For each item $X$ I computed the rule
+$X\Rightarrow H$ over the $n$ days:
+\begin{align*}
+\text{conf}(X\Rightarrow H)&=\frac{\text{sup}(X\cup H)}{\text{sup}(X)}=P(H\mid X),\\
+\text{lift}(X\Rightarrow H)&=\frac{\text{conf}(X\Rightarrow H)}{\text{sup}(H)} .
+\end{align*}
+A lift of 1 means $X$ does not change my headache risk; a lift of 3 means
+headaches are three times as likely as usual on days with $X$. With only 48
+days a high lift can appear by chance, so I tested every rule with a one-sided
+Fisher exact test: if $X$ and $H$ were independent, the number of headache days
+among the $n_X$ days with $X$ would follow a hypergeometric distribution, and
+\begin{equation*}
+p=\sum_{k\geq n_{XH}}\frac{\binom{n_H}{k}\binom{n-n_H}{n_X-k}}{\binom{n}{n_X}} .
+\end{equation*}
+Since I tested 18 items, some would look significant by luck alone, so I
+corrected the $p$-values with Benjamini--Hochberg ($q$-values; I call a trigger
+significant if $q<0.05$). Items seen on fewer than 3 days were not tested. I
+also mined pairs of items (Apriori-style, minimum 3 days), and as a check that
+does not depend on my cut-offs I compared the raw values on headache and
+headache-free days with a Mann--Whitney test.
+
+\section{Results}
+
+Fig.~\ref{fig:timeline} shows the whole period. Headaches cluster on days when
+my stress is 4 or more, both in October (assignment deadlines) and in the run-up
+to the exams at the start of December, where the strongest headaches
+(intensity 3) appear.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig1_timeline.pdf}
+\caption{Daily stress (grey line) and headache intensity (black bars).}
+\label{fig:timeline}
+\end{figure}
+
+Table~\ref{tab:rules} ranks the rules by lift. Three triggers survive the
+multiple-testing correction. \textbf{Poor sleep quality} ($\leq5$) was followed
+by a headache on 7 of 10 days (lift 3.05, $q=0.004$) and \textbf{high stress}
+on 8 of 13 days (lift 2.69, $q=0.004$); on the other 35 days with stress below
+4, I had only 3 headaches (9\%). \textbf{Caffeine} ($\geq2$ cups) also passes
+($q=0.047$), but it is not an independent trigger: on the three days I drank 2
+cups while not stressed, I had no headache. I drink more coffee \emph{because}
+I am stressed, so caffeine is a marker of stressful days rather than a cause.
+\textbf{Skipping a meal} has the highest lift (3 of 4 days, lift 3.27), but with
+only four such days it is not significant ($q=0.149$); it is a promising
+candidate that needs more data, not a proven trigger.
+
+\begin{table}[t]
+\centering
+\caption{Rules $X\Rightarrow$ headache. ``days'' is headache days / days with
+$X$; base rate $=0.23$; $q$ is the Benjamini--Hochberg corrected Fisher $p$.}
+\label{tab:rules}
+\small
+\input{table_rules.tex}
+\end{table}
+
+The best pair is stress $\geq4$ together with poor sleep (5 of 7 days, lift
+3.12, $q=0.049$). The two factors add up: with high stress but good sleep I had
+a headache on 3 of 6 days, with poor sleep but low stress on 2 of 3, and with
+neither on only 1 of 32 days. Fig.~\ref{fig:stress} shows the dose--response
+shape: the headache rate is never above 2 of 13 days (15\%) for stress 1--3 and jumps to 7 of 12
+days at stress 4 and 1 of 1 at stress 5. The intensity grows too (mean 2.4 at
+stress 4, 3 at stress 5).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_stress_rate.pdf}
+\caption{Share of days with a headache at each stress level (headache days /
+days at that level).}
+\label{fig:stress}
+\end{figure}
+
+Several of my old suspicions did not hold. Weather showed no effect: low
+pressure and pressure drops both have a lift below 1.5 and $q=0.87$, and the
+mean pressure was almost identical on headache and headache-free days (1019 vs
+1018\,hPa). Hours slept matter less than sleep \emph{quality}: sleeping under
+6.5\,h has a lift of only 1.28, and the raw hours are not significantly
+different (6.5 vs 7.1\,h, $p=0.105$), while the raw quality is (5.3 vs 6.9,
+$q=0.001$). Steps and weekends made no difference, and no
+previous-day item had a lift above 1.5 (all $q>0.8$), so my headaches seem to react to the
+same day, not the day before. Surprisingly, none of the 9 days with $\geq5$\,h
+of screen time had a headache: my phone use actually \emph{fell} from 6\,h to
+under 3\,h a day as exams approached, because I was studying, so screen time
+moves opposite to stress here.
+
+\section{Conclusions}
+
+My ranked triggers are: (1) high stress, (2) poor sleep quality, with the two
+adding up, and (3) skipped meals as a likely but unconfirmed third. Caffeine is
+a symptom of stress, and weather, screen time, steps and weekends are not
+triggers for me. This changes what I will do: I had been trying to drink more
+water and to avoid screens, which the data says matter little. Stress itself is
+only partly in my hands, but sleep quality and meals are. My planned follow-up,
+promised in my concept note, is a two-week test during the exams
+(7--20 December): never skip a meal and protect my sleep (lights off by 00:00,
+no studying in bed), while logging every day. Success would mean a lower
+headache rate on high-stress days than the 62\% (8/13) I observed, checked with
+the same Fisher test.
+
+I also learned how fragile small personal datasets are: one forgotten form
+turns into a gap, and a few days can produce a lift of 3 by pure chance, which
+is why the significance tests mattered more than the lifts. The most useful
+lesson for me is that a weak candidate such as skipped meals needs many more
+days before I can call it a trigger.
+
+\section*{Generative AI statement}
+
+I used an AI assistant (Claude Sonnet 5.5) to refactor my flawed analysis code. In addition, I used AI to correct spelling and grammar
+mistakes in my report and to structure the report better, maintaining my own thoughts and ideas. All the data choices, cut-offs
+and interpretations were selected by me and then checked by the AI to see if they made sense.
+
+\section*{Repository}
+
+Code, data and instructions to reproduce every number and figure:
+\url{https://github.com/maurosuetta/trigger-analysis-recurrent-headaches}
+
+\end{document}
