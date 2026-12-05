@@ -1,0 +1,52 @@
+Dropped 1 empty row(s).
+Date '23/10/2005' outside the study window: year typo, set to 2026.
+Date '31/10/2002' outside the study window: year typo, set to 2026.
+Missing days after fixing years: 0.
+Converted 13 bedtime(s) from 12-hour to 24-hour clock.
+Read 1 wake time(s) given as a bare hour (e.g. '8') as h:00.
+Imputed 1 missing 'water' with the median (3.0).
+Imputed 1 missing 'caffeine' with the median (1.0).
+Imputed 1 missing 'screen_h' with the median (3.5).
+
+Days: 48, headache days: 11 (22.9%)
+
+Single-item rules X => headache
+                item  days_X  days_XH  confidence  lift     p     q
+       skipped_meal       4        3       0.750 3.273 0.033 0.149
+         poor_sleep      10        7       0.700 3.055 0.000 0.004
+          low_water       3        2       0.667 2.909 0.127 0.458
+        high_stress      13        8       0.615 2.685 0.000 0.004
+     caffeine_2plus      14        7       0.500 2.182 0.008 0.047
+       low_pressure       6        2       0.333 1.455 0.420 0.865
+      pressure_drop       6        2       0.333 1.424 0.432 0.865
+     low_water_prev       3        1       0.333 1.424 0.560 0.952
+caffeine_2plus_prev      13        4       0.308 1.315 0.353 0.865
+        short_sleep      17        5       0.294 1.283 0.327 0.865
+   high_stress_prev      12        3       0.250 1.068 0.582 0.952
+          low_steps      10        2       0.200 0.873 0.738 1.000
+ pressure_drop_prev       6        1       0.167 0.697 0.827 1.000
+            weekend      13        2       0.154 0.671 0.876 1.000
+   high_screen_prev       9        1       0.111 0.475 0.931 1.000
+        high_screen       9        0       0.000 0.000 1.000 1.000
+         slept_away       3        0       0.000 0.000 1.000 1.000
+  skipped_meal_prev       4        0       0.000 0.000 1.000 1.000
+
+Top pairs
+                         item  days_X  days_XH  confidence  lift     p     q
+    poor_sleep & high_stress       7        5       0.714 3.117 0.004 0.049
+  low_water & caffeine_2plus       3        2       0.667 2.909 0.127 0.280
+     low_water & short_sleep       3        2       0.667 2.909 0.127 0.280
+  high_stress & low_pressure       3        2       0.667 2.909 0.127 0.280
+high_stress & caffeine_2plus      11        7       0.636 2.777 0.001 0.023
+ poor_sleep & caffeine_2plus       8        5       0.625 2.727 0.010 0.076
+
+Raw values, headache vs no headache (Mann-Whitney)
+              variable  mean_headache  mean_no_headache     p     q
+               stress          3.636             2.622 0.003 0.011
+              sleep_h          6.530             7.070 0.105 0.168
+        sleep_quality          5.273             6.946 0.000 0.001
+                water          2.909             3.243 0.074 0.147
+             caffeine          1.545             1.162 0.021 0.056
+             screen_h          3.621             4.000 0.778 0.806
+                steps       6671.545          6885.784 0.806 0.806
+pressure_msl_mean_hpa       1019.373          1018.300 0.659 0.806

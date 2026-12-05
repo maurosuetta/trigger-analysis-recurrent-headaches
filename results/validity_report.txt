@@ -1,0 +1,9 @@
+Dropped 1 empty row(s).
+Date '23/10/2005' outside the study window: year typo, set to 2026.
+Date '31/10/2002' outside the study window: year typo, set to 2026.
+Missing days after fixing years: 0.
+Converted 13 bedtime(s) from 12-hour to 24-hour clock.
+Read 1 wake time(s) given as a bare hour (e.g. '8') as h:00.
+Imputed 1 missing 'water' with the median (3.0).
+Imputed 1 missing 'caffeine' with the median (1.0).
+Imputed 1 missing 'screen_h' with the median (3.5).
