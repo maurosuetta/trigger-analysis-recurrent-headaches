@@ -21,9 +21,10 @@ def main():
     items.to_csv(ROOT / "data" / "processed" / "items.csv", index=False)
 
     single = single_rules(items, desc)
-    pairs = pair_rules(items, desc, single.loc[single.lift > 1, "item"].tolist())
+    # Apriori: a pair can only be frequent if both items are, so the candidate
+    # pairs are built from every item that passed MIN_DAYS (support pruning only).
+    pairs = pair_rules(items, desc, single["item"].tolist())
     numeric = numeric_tests(df)
-
 
     res = ROOT / "results"
     single.to_csv(res / "rules_single.csv", index=False)

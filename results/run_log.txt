@@ -33,12 +33,12 @@ caffeine_2plus_prev      13        4       0.308 1.315 0.353 0.865
 
 Top pairs
                          item  days_X  days_XH  confidence  lift     p     q
-    poor_sleep & high_stress       7        5       0.714 3.117 0.004 0.049
-  low_water & caffeine_2plus       3        2       0.667 2.909 0.127 0.280
-     low_water & short_sleep       3        2       0.667 2.909 0.127 0.280
-  high_stress & low_pressure       3        2       0.667 2.909 0.127 0.280
-high_stress & caffeine_2plus      11        7       0.636 2.777 0.001 0.023
- poor_sleep & caffeine_2plus       8        5       0.625 2.727 0.010 0.076
+    poor_sleep & high_stress       7        5       0.714 3.117 0.004 0.084
+  low_water & caffeine_2plus       3        2       0.667 2.909 0.127 0.483
+     low_water & short_sleep       3        2       0.667 2.909 0.127 0.483
+  high_stress & low_pressure       3        2       0.667 2.909 0.127 0.483
+high_stress & caffeine_2plus      11        7       0.636 2.777 0.001 0.039
+ poor_sleep & caffeine_2plus       8        5       0.625 2.727 0.010 0.131
 
 Raw values, headache vs no headache (Mann-Whitney)
               variable  mean_headache  mean_no_headache     p     q
